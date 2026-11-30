@@ -24,9 +24,9 @@ addons/white_kit/tools/shots.sh before-after . tools/shots.txt v<old> v<new>
 |---|---|
 | `sim/` | Rules (`SumBoard`), solver (`SumSolver`), generator (`SumGenerator`), game constants and puzzle store (`SumGame`). No scenes, no nodes, no UI. |
 | `ui/` | Main screen (`main.gd`, extends `WhiteDayScreen`), board view (`board_view.gd`, extends `WhiteTileView`), texts (`strings.gd`). Depends on `sim/` and the kit, never the other way round. |
-| `tools/` | Headless scripts: `build_puzzles.gd` (extends `WhitePrecompute`), `verify_puzzles.gd`, `measure.gd`, `ios_icons.gd`; the screenshot scenario file `shots.txt`. |
+| `tools/` | Headless scripts: `build_puzzles.gd` (extends `WhitePrecompute`), `verify_puzzles.gd`, `measure.gd`, `ios_icons.gd`, `android_icons.gd`; the screenshot scenario file `shots.txt`. |
 | `data/` | Precomputed puzzles: the pool `practice.json` (phase 1); `daily.json` from phase 2. |
-| `export/` | Platform files that are not game resources (ignored by the import through `.gdignore`): `ios/icons/` with the generated iOS app icons. |
+| `export/` | Platform files that are not game resources (ignored by the import through `.gdignore`): `ios/icons/` with the generated iOS app icons, `android/icons/` with the generated Android launcher icons. |
 | `tests/` | Headless test runner (extends `WhiteTestRunner`) and tests. |
 | `addons/white_kit/` | White Kit (submodule). |
 | `build/` | Local output (exports, generated puzzle files, screenshots). Ignored by git. |
@@ -136,6 +136,18 @@ godot --headless --path . -s res://tools/ios_icons.gd
 
 - Distribution certificate and provisioning profile expire after one year; the workflow warns 30 days ahead. Renewal
   replaces the secrets `IOS_DIST_CERT_P12_BASE64`, `IOS_DIST_CERT_PASSWORD` and `IOS_PROFILE_BASE64`.
+
+## Android builds
+
+- Android builds (Google Play) come from the release tools in `ios-release` (`bin/android.sh white-sum`), not from
+  this repository's CI. They use the preset `Android`: gradle build, unsigned AAB, package `nl.steefbeest.whitesum`.
+- `version/name` stays empty and `version/code` stays 1; the release tools fill both in their snapshot.
+- The preset requests no permissions, as the game makes no network calls; `tests/android_tests.gd` checks both.
+- After a change to `icon.svg`, regenerate the Android icons as well and commit them:
+
+```bash
+godot --headless --path . -s res://tools/android_icons.gd
+```
 
 ## Git and CI
 
