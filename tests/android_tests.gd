@@ -44,8 +44,10 @@ func _preset_tests(cfg: ConfigFile) -> void:
 	var o := p + ".options"
 	var ios := _section(cfg, "iOS")
 	_check.call(cfg.get_value(p, "name") == "Android", "Android preset is named Android (ANDROID_PRESET in ios-release)")
-	_check.call(cfg.get_value(p, "export_path") == "build/android/WhiteSum.aab",
-			"Android export path is build/android/WhiteSum.aab")
+	_check.call(cfg.get_value(p, "export_path") == "build/android/white-sum.aab",
+			"Android export path is build/android/white-sum.aab (kit design 16.2)")
+	_check.call(cfg.get_value(p, "runnable") == true, "Android preset is runnable")
+	_check.call(cfg.get_value(o, "package/name") == "White Sum", "Android launcher label is White Sum")
 	_check.call(ios.size() == 1 and cfg.get_value(p, "include_filter") == cfg.get_value(ios[0], "include_filter")
 			and cfg.get_value(p, "exclude_filter") == cfg.get_value(ios[0], "exclude_filter")
 			and cfg.get_value(p, "export_filter") == cfg.get_value(ios[0], "export_filter"),
@@ -61,6 +63,9 @@ func _preset_tests(cfg: ConfigFile) -> void:
 			"Android architectures are arm64 and armv7 only")
 	_check.call(cfg.get_value(o, "version/code") == 1, "Android version code stays 1 in git")
 	_check.call(cfg.get_value(o, "version/name") == "", "no hand-written Android version name in git")
+	var text := FileAccess.get_file_as_string("res://export_presets.cfg")
+	_check.call(not text.contains("com.st33f.") and not text.contains('.debug"'),
+			"no com.st33f package and no committed debug package in the presets")
 	var keys_empty := true
 	for key in ["keystore/debug", "keystore/debug_user", "keystore/debug_password", "keystore/release",
 			"keystore/release_user", "keystore/release_password"]:
