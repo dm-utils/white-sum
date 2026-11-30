@@ -140,7 +140,11 @@ godot --headless --path . -s res://tools/ios_icons.gd
 ## Android builds
 
 - Android builds (Google Play) come from the release tools in `ios-release` (`bin/android.sh white-sum`), not from
-  this repository's CI. They use the preset `Android`: gradle build, unsigned AAB, package `nl.steefbeest.whitesum`.
+  this repository's CI. They use the preset `Android` (White Kit design 16.2): gradle build, unsigned AAB, package
+  `nl.steefbeest.whitesum`, label `White Sum`.
+- CI builds a debug test app from the same preset, rewritten on the runner only: `nl.steefbeest.whitesum.debug`, label
+  `White Sum test` (White Kit design 16.4, plus clearing the target SDK override, which Godot refuses without gradle).
+  It is the artifact `android-debug` and, on `develop`, `android.apk` next to the play version.
 - `version/name` stays empty and `version/code` stays 1; the release tools fill both in their snapshot.
 - The preset requests no permissions, as the game makes no network calls; `tests/android_tests.gd` checks both.
 - After a change to `icon.svg`, regenerate the Android icons as well and commit them:
