@@ -13,7 +13,7 @@ web version). Selecting a tile shows the sums of its row and column. No daily pu
 
 ## Development
 
-Godot 4.7.2. The shared base White Kit is a git submodule at `addons/white_kit`; clone with submodules:
+Godot 4.7.2. The shared base Potion is a git submodule at `addons/potion`; clone with submodules:
 
 ```bash
 git clone --recurse-submodules https://github.com/dm-utils/white-sum.git
@@ -31,7 +31,7 @@ godot --headless --path . res://tests/run_tests.tscn
 Debug screenshots (needs `xvfb`; scenarios in `tools/shots.txt`):
 
 ```bash
-addons/white_kit/tools/shots.sh run . tools/shots.txt build/shots
+addons/potion/tools/shots.sh run . tools/shots.txt build/shots
 ```
 
 Measure the generator and build puzzles (see `docs/conventions.md`):

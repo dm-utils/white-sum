@@ -1,8 +1,8 @@
 # Glossary
 
 Terms used in the code, the design (`docs/design.md`) and the ADRs. Code names in brackets. Terms shared by the whole
-series (attempt, record, count mode, progress file, seed text, tile view, ...) are defined in White Kit's glossary
-(`addons/white_kit/docs/glossary.md`); they are repeated here only where White Sum adds something. Terms marked
+series (attempt, record, count mode, progress file, seed text, tile view, ...) are defined in Potion's glossary
+(`addons/potion/docs/glossary.md`); they are repeated here only where White Sum adds something. Terms marked
 [later] belong to phases after phase 1.
 
 | Term | Meaning |
@@ -10,7 +10,7 @@ series (attempt, record, count mode, progress file, seed text, tile view, ...) a
 | App Store Connect | Apple's website for the app record, uploaded builds, TestFlight groups and (later) the store page. |
 | App Store Connect API key (`ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64`) | A team key with the App Manager role; the iOS workflow uses it to upload builds without an Apple ID login. |
 | Apple Distribution certificate | The signing certificate for TestFlight and App Store builds. Its private key is created with `openssl` by the owner and stored with the certificate as a `.p12` secret (design 16.8). Valid one year. |
-| Attempt (`WhiteAttempt`) | One player's go at one puzzle, from White Kit, with a `SumBoard` as rules. |
+| Attempt (`WhiteAttempt`) | One player's go at one puzzle, from Potion, with a `SumBoard` as rules. |
 | Beam prefilter | A cheap beam search (width 30) before the exact search; a line shorter than the par band rejects the candidate at once, otherwise it is the starting line of the exact search. |
 | Beam search (`SumSolver.beam`) | Search that keeps the best few states per depth; prefilter, and fallback when the exact search hits its budget. |
 | Best route | The stored solution (`path`), shown as an animation after solving. |
@@ -82,5 +82,5 @@ series (attempt, record, count mode, progress file, seed text, tile view, ...) a
 | Upper bound (`upper`, `U`) | Number of reverse steps the generator used; the length of a known solution and a maximum for par. |
 | View step | Kit step for the board view (`move` or `vanish`); `SumBoardView.to_view_steps` converts the traced step into these. |
 | Wave | One round of removing the union of all tens at the same time. |
-| White Kit | The shared base of the White puzzle games, a submodule at `addons/white_kit`. |
+| Potion | The shared base of the White puzzle games, a submodule at `addons/potion`. |
 | Xcode project export | Godot's iOS export with `export_project_only`: writes the Xcode project and the game package without building; on Linux the only possible iOS export. |
