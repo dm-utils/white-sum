@@ -1112,7 +1112,7 @@ Options (`[preset.1.options]`); options not listed keep Godot's default:
 | `privacy/*_access_reasons` (required-reason APIs) | Godot defaults | The engine's own reasons; the game adds no such API. |
 | `icons/*` | `res://export/ios/icons/icon_<n>.png` with `n` = the option's size | 16.5. Every icon option the 4.7.2 preset offers is set (dark and tinted variants excepted). |
 | `storyboard/use_custom_bg_color` | true | 16.6. |
-| `storyboard/custom_bg_color` | `Color(0.106, 0.122, 0.149, 1)` (`#1B1F26`) | Same as `boot_splash/bg_color`. |
+| `storyboard/custom_bg_color` | `Color(0.41961, 0.27059, 0.15686, 1)` (`#6B4528`, the `boot` colour of 17) | Same as `boot_splash/bg_color`. |
 | `storyboard/custom_image@2x`, `storyboard/custom_image@3x` | `res://export/ios/blank.png` | Transparent 64x64 file (16.6). An empty option makes Godot write its own logo splash. |
 
 Minimum iOS version 16.0: runs on every iPhone from the iPhone 8 (2017) on, which covers the owner and the test group,
@@ -1121,7 +1121,7 @@ Godot's default instead (the engine may need it) and record it in 16.12. Alterna
 first SE): rejected for now because nobody can test on iOS 15; lowering it later is a one-line change.
 
 `project.godot` needs no change. Kept as they are: `display/window/handheld/orientation=1` (portrait),
-`boot_splash/show_image=false`, `boot_splash/bg_color` `#1B1F26`, `rendering/textures/vram_compression/import_etc2_astc=true`,
+`boot_splash/show_image=false`, `boot_splash/bg_color` `#6B4528` (17), `rendering/textures/vram_compression/import_etc2_astc=true`,
 and the iOS defaults `display/window/ios/hide_home_indicator`, `hide_status_bar`, `suppress_ui_gesture` and
 `allow_high_refresh_rate` (all true; not written to the file because they are defaults).
 
@@ -1431,7 +1431,11 @@ Potion design 16; this section replaces the look of 10.1 (tiles, numerals, total
 | Selection | Amber outline `#F3B54A`; both runs get an amber band at 20 %. |
 | Count row | `SumCountRow` between info row and board, replaces the total pills: upper lane the column run (amber pips, glyph of three stacked squares), lower lane the row run (jade pips, three squares side by side); ten places, filled up to the total (all ten when over), `n/10` beside it; empty places without a selection. |
 | Labels and buttons | Text `#FFF8E6`, dim `#E2CDA6`, both with a dark outline; buttons ivory `#F3ECDC` with text `#3A2313` and a shadow; level tabs dark tray, the chosen one ivory. |
-| Icon | `art/ivory_jade/icon_candidate.svg` (design `#ic-s`, cleaned, 128 viewBox). Not yet `icon.svg`: the icon tests pin the old icon; switching is a follow-up ticket. |
+| Icon | `icon.svg` (design `#ic-s`, cleaned, 128 viewBox, opaque): walnut, grain and lamp glow as background layer, the two stones after the `<!-- foreground -->` marker. iOS icons come from `tools/ios_icons.gd` through `WhiteAppIcons` (no fill colour); the tests are `WhitePlatformChecks.icons_ios` plus the marker and layer checks in `tests/ios_tests.gd`. White Sum has no Android build. |
+| Boot colour | Theme key `boot` = `#6B4528` (`bg_top`; the screen is mostly walnut). `project.godot` (`boot_splash/bg_color`, `default_clear_color`), the iOS `storyboard/custom_bg_color` and the web `head_include` (theme-color and body background) equal it; `WhitePlatformChecks.boot` tests all of them. |
+| Texts | Read against Potion 16.14: no colour words for pieces (the rule text speaks of stones, rows and columns), so nothing changed. |
+| Options | `WhiteOptionsPanel` (theme, numbers; no Motion row because White Sum has no ambient animation); `Art.motion` and `--no-motion` are stored for later. |
+| Local art helpers | `Art.draw_depth`, `draw_badge`, `style_button` and `style_label` stay in the game: their look (outline, badge size, button radius) differs from `WhiteArt`, so the shots would no longer be the same. |
 
 Deviation from the design page: the page shows one count row for the column; the row total of the selected tile is
 kept as a second lane so no information of 10.1 is lost.
