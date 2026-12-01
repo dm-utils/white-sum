@@ -13,7 +13,7 @@ const THEMES := { # first key is the default
 			"piece": Color("F3ECDC"), "pip": Color("1F6A56"), "pip_chosen": Color("C87A1C"),
 			"tray": Color(0.118, 0.067, 0.031, 0.55), "band": Color(0.953, 0.71, 0.29, 0.2),
 			"grain": Color(0.165, 0.09, 0.039, 0.35), "lamp": Color(1.0, 0.886, 0.659, 0.38),
-			"panel": Color("3A2313")},
+			"panel": Color("3A2313"), "boot": Color("6B4528")},
 		"assets": ["piece_stone", "piece_pip_jade", "piece_pip_amber"]},
 }
 const SHADOW_DY := 0.05 ## shadow offset, in cells
