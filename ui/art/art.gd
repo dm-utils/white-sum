@@ -12,7 +12,8 @@ const THEMES := { # first key is the default
 			"badge": Color("3A2313"), "badge_text": Color("FFF8E6"),
 			"piece": Color("F3ECDC"), "pip": Color("1F6A56"), "pip_chosen": Color("C87A1C"),
 			"tray": Color(0.118, 0.067, 0.031, 0.55), "band": Color(0.953, 0.71, 0.29, 0.2),
-			"grain": Color(0.165, 0.09, 0.039, 0.35), "lamp": Color(1.0, 0.886, 0.659, 0.38)},
+			"grain": Color(0.165, 0.09, 0.039, 0.35), "lamp": Color(1.0, 0.886, 0.659, 0.38),
+			"panel": Color("3A2313")},
 		"assets": ["piece_stone", "piece_pip_jade", "piece_pip_amber"]},
 }
 const SHADOW_DY := 0.05 ## shadow offset, in cells
@@ -24,27 +25,36 @@ const BUTTON_RADIUS := 20
 
 static var theme := "" ## active theme id; "" until init
 static var numbers := false
+static var motion := true ## ambient animation; White Sum has none yet, the option is stored for later
 static var still := false ## true under --shot: nothing read or written, no ambient animation
 static var _tex := {}
 static var _box := StyleBoxFlat.new()
 static var _bold: FontVariation
 
 
-## Settings file (unless debug.shot), then --theme and --numbers.
+## Settings file (unless debug.shot), then --theme, --numbers and --no-motion.
 static func init(debug: Dictionary) -> void:
 	still = debug.has("shot")
-	var s := ArtSettings.defaults() if still else ArtSettings.read()
+	var s := WhiteSettings.defaults(ids()) if still else WhiteSettings.read(ids())
 	theme = s.theme
 	numbers = s.numbers
+	motion = s.motion
 	if THEMES.has(str(debug.get("theme", ""))):
 		theme = str(debug.theme)
 	if debug.has("numbers"):
 		numbers = true
+	if debug.has("no-motion"):
+		motion = false
 	_tex.clear()
 
 
 static func ids() -> PackedStringArray:
 	return PackedStringArray(THEMES.keys())
+
+
+## Colour table of the active theme.
+static func colors() -> Dictionary:
+	return THEMES.get(theme if THEMES.has(theme) else ids()[0]).colors
 
 
 static func color(key: String) -> Color:
@@ -83,13 +93,19 @@ static func set_numbers(on: bool) -> void:
 	_save()
 
 
+static func set_motion(on: bool) -> void:
+	motion = on
+	_save()
+
+
 static func _save() -> void:
 	if still:
 		return
-	var s := ArtSettings.read()
+	var s := WhiteSettings.read(ids())
 	s.theme = theme
 	s.numbers = numbers
-	ArtSettings.write(s)
+	s.motion = motion
+	WhiteSettings.write(s, ids())
 
 
 ## Shadow and side face of a rounded piece in rect (design 16.4); returns the top-face rect.

@@ -144,18 +144,15 @@ func _resolve_cell_move(cell: int, dir: int) -> int:
 	return board.canonical(shown(), cell * 4 + dir)
 
 
-## Tray (board surface and rim) first, then the kit draws tiles, bands and marks.
-func _draw() -> void:
+## Tray under the grid and the cells of the selected column run (hook of the kit view).
+func _draw_board(rect: Rect2, cell: float) -> void:
 	_chosen.clear()
-	if has_board():
-		var lay := layout(size, grid_w, grid_h, fit)
-		_lay = {"cell": lay.cell, "origin": lay.origin + _nudge_offset()}
-		_draw_tray(_lay.origin, lay.cell)
-		var marks := selection_marks()
-		if not marks.is_empty():
-			for c in marks.col:
-				_chosen[c] = true
-	super()
+	_lay = {"cell": cell, "origin": rect.position}
+	_draw_tray(rect.position, cell)
+	var marks := selection_marks()
+	if not marks.is_empty():
+		for c in marks.col:
+			_chosen[c] = true
 
 
 func _draw_tray(o: Vector2, cell: float) -> void:

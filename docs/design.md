@@ -7,8 +7,8 @@ This document describes the game as it must be built. Decisions with their trade
 defined in `docs/glossary.md`; code and test rules are in `docs/conventions.md`. Store texts are drafted in
 `docs/store-listing.md`.
 
-White Sum is built on the shared base White Kit (`dm-utils/white-kit`, installed as a git submodule at
-`res://addons/white_kit/`, design in that repository's `docs/design.md`). Phase 1a pins kit `v0.2.0`; phase 1b pins
+White Sum is built on the shared base Potion (`dm-utils/potion`, installed as a git submodule at
+`res://addons/potion/`, design in that repository's `docs/design.md`). Phase 1a pins kit `v0.2.0`; phase 1b pins
 `v0.3.0`, which adds the tile view base class, the safe area, the maximum content width and the screenshot tools
 (kit design section 14). Its rules engine, solver and generator start as a copy of White Tally's `sim/` and are
 adapted (ADR 0006). Section 7 lists exactly what White Sum uses from the kit.
@@ -345,7 +345,7 @@ func from_rows(rows: PackedStringArray) -> PackedByteArray       # rows top firs
 func render(state: PackedByteArray) -> String
 func cell_name(i: int) -> String
 
-# White Kit interface
+# Potion interface
 func start_state() -> Variant
 func apply(state: Variant, move: Variant) -> Variant             # canonicalise; null if ignored, else step()
 func is_solved(state: Variant) -> bool
@@ -688,7 +688,7 @@ of 6.3. **[later]** `FIRST_DAY`.
 The repository is public, so all puzzles and a solution for each are readable. No issue in phase 1; from the
 leaderboard phase the server provides the daily puzzle.
 
-## 7. White Kit usage
+## 7. Potion usage
 
 | # | Need | Kit part | How White Sum uses it |
 |---|---|---|---|
@@ -707,7 +707,7 @@ leaderboard phase the server provides the daily puzzle.
 
 No kit changes are requested beyond kit 0.3.0 as designed. The iOS build (section 16) needs none either; the only
 conditional kit change (macOS support in `setup-godot`) is the fallback of ADR 0007 and would be requested in
-`dm-utils/white-kit`, never made in `addons/white_kit`.
+`dm-utils/potion`, never made in `addons/potion`.
 
 ## 8. Attempt and record
 
@@ -861,7 +861,7 @@ wide 1900x1000 --practice --level=2
 `selected` shows both totals in empty cells, `selected-edge` a column reaching the top of the board (pill on the
 seam).
 
-- Export preset `exclude_filter="tests/*,tools/*,addons/white_kit/tests/*,addons/white_kit/tools/*"`.
+- Export preset `exclude_filter="tests/*,tools/*,addons/potion/tests/*,addons/potion/tools/*"`.
 - On `develop` the Web build is published to https://play.white-sum.steefbeest.nl (custom domain: Pages setting plus a
   DNS record in the existing zone, as for the other games; no CNAME file, the Pages source is the workflow).
 - iOS: a separate workflow `.github/workflows/ios.yml`, started by hand or by a `v<version>` tag, exports, signs and
@@ -1030,10 +1030,10 @@ redone for it.
 
 | # | Assumption | If wrong |
 |---|---|---|
-| I1 | Godot 4.7.2 on Linux exports an iOS Xcode project when `application/export_project_only` is true, and only warns that the `.ipa` can be built on macOS only. | Fallback of ADR 0007 decision 6: macOS support in the kit action `setup-godot` (a White Kit card and release); the export moves into the macOS job. |
+| I1 | Godot 4.7.2 on Linux exports an iOS Xcode project when `application/export_project_only` is true, and only warns that the `.ipa` can be built on macOS only. | Fallback of ADR 0007 decision 6: macOS support in the kit action `setup-godot` (a Potion card and release); the export moves into the macOS job. |
 | I2 | The export templates archive that `setup-godot` installs contains the iOS template. | Same fallback. |
 | I3 | The GitHub runner image `macos-26` has Xcode 26 with the iOS 26 SDK, which App Store Connect requires for new uploads. | Use the newest macOS image that has the required SDK; step B2 fails loudly otherwise. |
-| I4 | The game sends nothing over the network. Checked 2026-11-19: no `HTTPRequest`, `HTTPClient`, `StreamPeer*`, `WebSocket*`, `PacketPeer*`, `OS.shell_open` or `JavaScriptBridge` in the game or in White Kit; the only file written is `user://progress.json` (the language). | 16.7 and the privacy answers in `docs/store-listing.md` must be redone. |
+| I4 | The game sends nothing over the network. Checked 2026-11-19: no `HTTPRequest`, `HTTPClient`, `StreamPeer*`, `WebSocket*`, `PacketPeer*`, `OS.shell_open` or `JavaScriptBridge` in the game or in Potion; the only file written is `user://progress.json` (the language). | 16.7 and the privacy answers in `docs/store-listing.md` must be redone. |
 | I5 | The option names in 16.3 are Godot 4.7.2's. Godot renames iOS options between minor versions. | Use the 4.7.2 option with the same meaning and record the name in 16.12. |
 
 ### 16.2 Files
@@ -1068,7 +1068,7 @@ dedicated_server=false
 custom_features=""
 export_filter="all_resources"
 include_filter="*.json"
-exclude_filter="tests/*,tools/*,addons/white_kit/tests/*,addons/white_kit/tools/*"
+exclude_filter="tests/*,tools/*,addons/potion/tests/*,addons/potion/tools/*"
 export_path="build/ios/WhiteSum.ipa"
 encryption_include_filters=""
 encryption_exclude_filters=""
@@ -1259,7 +1259,7 @@ random per run (`openssl rand -hex 24`), not a secret.
 |---|---|---|
 | E1 | Checkout | `actions/checkout@v6` with `submodules: true`. |
 | E2 | Kit pin | The same step as in `ci.yml`. |
-| E3 | Godot | `uses: ./addons/white_kit/ci/setup-godot` (unchanged). |
+| E3 | Godot | `uses: ./addons/potion/ci/setup-godot` (unchanged). |
 | E4 | Import and tests | Import, kit tests and game tests with the same commands and thresholds as `ci.yml` (`MIN_CHECKS` equal in both files). |
 | E5 | Version | `version` = the value of `config/version` in `project.godot`; must match `^[0-9]+(\.[0-9]+){0,2}$`. On a tag push the tag must equal `v<version>`, else fail here. `build` = `github.run_number`. Both go to the step summary and to job outputs. |
 | E6 | Fill the preset | In the runner's working copy of `export_presets.cfg` replace `application/short_version=""`, `application/version=""` and `application/app_store_team_id=""` by the version, the build and `vars.APPLE_TEAM_ID`. Each of the three lines must occur exactly once before the replacement (fail otherwise); the team id must match `^[A-Z0-9]{10}$`. Nothing is committed. |
@@ -1313,7 +1313,7 @@ the tester.
 Not part of this work. Needed then: the store texts of `docs/store-listing.md` entered in both languages; the privacy
 pages online; App Privacy "Data Not Collected"; the age rating questionnaire; screenshots for the 6.9-inch iPhone
 (1320x2868 or 1290x2796 portrait). The kit's `shots.sh` caps scenarios at 1920x1440, so these screenshots need either
-a kit change that raises its virtual screen (a White Kit card) or another capture route. Then the EU trader status
+a kit change that raises its virtual screen (a Potion card) or another capture route. Then the EU trader status
 declaration and a review submission of a build from a `v<version>` tag. With an individual account the App Store page
 shows the owner's legal name as seller, and a trader declaration publishes contact details in the EU; both are the
 owner's decision before release.
@@ -1417,7 +1417,7 @@ Filled in 2026-11-19 from the local Linux spike (Godot 4.7.2, official templates
 ## 17. Art layer: Ivory and jade (#117)
 
 Chosen design: Ivoor en jade (board ticket #117, design page `graphics-2026-11-30-ronde2.html` section 1). Built as
-White Kit design 16; this section replaces the look of 10.1 (tiles, numerals, total pills), not its rules. Hit-testing,
+Potion design 16; this section replaces the look of 10.1 (tiles, numerals, total pills), not its rules. Hit-testing,
 `fit` (0.3) and the run marks are unchanged.
 
 | Element | Presentation |

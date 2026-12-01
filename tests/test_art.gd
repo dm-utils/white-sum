@@ -74,31 +74,33 @@ func _colours() -> void:
 
 
 func _settings() -> void:
-	var d := ArtSettings.defaults()
+	var ids := Art.ids()
+	var d := WhiteSettings.defaults(ids)
 	var all_default := true
-	for bad: Variant in [null, "x", [], {"theme": 3}, {"theme": "nope"}, {"numbers": "yes"}]:
-		var s := ArtSettings.sanitize(bad)
-		all_default = all_default and s.theme == d.theme and s.numbers == false
-	_check.call(all_default and d.theme == Art.ids()[0], "settings: missing or damaged values give the defaults")
-	var last := Art.ids()[Art.ids().size() - 1]
-	var kept := ArtSettings.sanitize({"theme": last, "numbers": true, "k": 1})
+	for bad: Variant in [null, "x", [], {"theme": 3}, {"theme": "nope"}, {"numbers": "yes"}, {"motion": "x"}]:
+		var s := WhiteSettings.sanitize(bad, ids)
+		all_default = all_default and s.theme == d.theme and s.numbers == false and s.motion == true
+	_check.call(all_default and d.theme == ids[0], "settings: missing or damaged values give the defaults")
+	var last := ids[ids.size() - 1]
+	var kept := WhiteSettings.sanitize({"theme": last, "numbers": true, "k": 1}, ids)
 	_check.call(kept.theme == last and kept.numbers == true and kept.k == 1, "settings: valid values and unknown keys are kept")
-	var wrote := ArtSettings.write({"theme": last, "numbers": true, "k": 1}, TEST_FILE)
-	var back := ArtSettings.read(TEST_FILE)
+	var wrote := WhiteSettings.write({"theme": last, "numbers": true, "k": 1}, ids, TEST_FILE)
+	var back := WhiteSettings.read(ids, TEST_FILE)
 	_check.call(wrote and back.theme == last and back.numbers == true and int(back.k) == 1, "settings: write and read round-trip")
 	var f := FileAccess.open(TEST_FILE, FileAccess.WRITE)
 	f.store_string("{not json")
 	f.close()
-	_check.call(ArtSettings.read(TEST_FILE).theme == d.theme, "settings: a damaged file reads as the defaults")
+	_check.call(WhiteSettings.read(ids, TEST_FILE).theme == d.theme, "settings: a damaged file reads as the defaults")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_FILE))
-	_check.call(ArtSettings.read(TEST_FILE).numbers == false, "settings: a missing file reads as the defaults")
+	_check.call(WhiteSettings.read(ids, TEST_FILE).numbers == false, "settings: a missing file reads as the defaults")
 
 
 func _init_args() -> void:
 	var last := Art.ids()[Art.ids().size() - 1]
 	Art.init({"theme": last, "shot": "x"})
 	_check.call(Art.theme == last and Art.still and not Art.numbers, "init: --theme selects a theme under --shot")
-	Art.init({"theme": "nope", "shot": "x", "numbers": "1"})
+	Art.init({"theme": "nope", "shot": "x", "numbers": "1", "no-motion": "1"})
+	_check.call(not Art.motion, "init: --no-motion turns motion off")
 	_check.call(Art.theme == Art.ids()[0] and Art.numbers, "init: an unknown theme gives the default; --numbers turns numbers on")
 	_check.call(Art.color("no_such_key") == Color.MAGENTA, "colour: a missing key is magenta")
 	_check.call(Art.tex("piece_stone") != null and Art.theme_name(Art.ids()[0]) != "", "texture and theme name of the default")
@@ -144,15 +146,19 @@ func _screen() -> void:
 	_check.call(opts_btn != null and opts_btn.get_parent() == m.lang_btn.get_parent(), "screen: Options sits next to the language button")
 	var was := Art.numbers
 	m.call("_open_options")
-	var dim := m.get_node_or_null("ArtOptionsDimmer") as ColorRect
+	var p: WhiteOptionsPanel = null
+	for c in m.get_children():
+		if c is WhiteOptionsPanel:
+			p = c
+	var dim: ColorRect = p.dimmer if p != null else null
 	_check.call(dim != null and dim.mouse_filter == Control.MOUSE_FILTER_STOP, "options: a dimmer blocks the board")
-	var p: ArtOptions = dim.get_child(0).get_child(0) if dim != null else null
 	if p != null:
-		p._toggle_numbers()
+		p.numbers_btn.pressed.emit()
 		var want: String = WhiteText.t("numbers_on") if Art.numbers else WhiteText.t("numbers_off")
-		_check.call(Art.numbers != was and p._numbers_btn.text == want, "options: Numbers toggles at once")
+		_check.call(Art.numbers != was and p.numbers_btn.text == want, "options: Numbers toggles at once")
+		_check.call(not p.motion_btn.visible, "options: no Motion row, White Sum has no ambient animation")
 		p.close()
 	await _node.get_tree().process_frame
-	_check.call(m.get_node_or_null("ArtOptionsDimmer") == null, "options: Close removes panel and dimmer")
+	_check.call(not is_instance_valid(dim), "options: Close removes panel and dimmer")
 	m.queue_free()
 	await _node.get_tree().process_frame

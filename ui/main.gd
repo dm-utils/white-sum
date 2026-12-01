@@ -5,7 +5,6 @@ extends WhiteDayScreen
 
 var best_btn: Button
 var options_btn: Button
-var backdrop: ArtBackdrop
 var count_row: SumCountRow
 
 
@@ -79,31 +78,26 @@ func _view_update(a: WhiteAttempt) -> void:
 func _extra_buttons() -> Array[Button]:
 	best_btn = WhiteUi.button("", _show_best)
 	refreshed.connect(func() -> void: best_btn.text = WhiteText.t("best_route"))
-	_art_setup()
-	return [best_btn]
-
-
-# --- art layer (kit design 16.2) ---------------------------------------------------------------------------------
-
-## Backdrop behind everything but the kit background, count row above the board, options button after the
-## language button; called once from the build.
-func _art_setup() -> void:
-	Art.init(_debug)
-	backdrop = ArtBackdrop.new()
-	add_child(backdrop)
-	move_child(backdrop, 1)
 	count_row = SumCountRow.new(view)
 	view.get_parent().add_child(count_row)
 	view.get_parent().move_child(count_row, view.get_index())
 	options_btn = WhiteUi.button("", _open_options)
 	lang_btn.get_parent().add_child(options_btn)
 	refreshed.connect(func() -> void: options_btn.text = WhiteText.t("options"))
-	_art_apply()
+	return [best_btn]
+
+
+# --- art layer (kit design 16.2) ---------------------------------------------------------------------------------
+
+## Backdrop behind everything but the kit background (kit hook, runs before the controls are built).
+func _make_backdrop() -> Control:
+	Art.init(_debug)
+	return ArtBackdrop.new()
 
 
 ## Colours and button styles of the active theme.
-func _art_apply() -> void:
-	backdrop.refresh()
+func _style_screen() -> void:
+	(backdrop as ArtBackdrop).refresh()
 	Art.style_label(title, "text")
 	Art.style_label(subtitle, "dim")
 	Art.style_label(counter, "text")
@@ -115,15 +109,28 @@ func _art_apply() -> void:
 	for b in tabs:
 		Art.style_tab(b)
 	view.mark_color = Art.color("accent")
-	view.queue_redraw()
 	count_row.queue_redraw()
 
 
 func _open_options() -> void:
 	if _replaying:
 		return
-	var p := ArtOptions.open(self)
-	p.changed.connect(_art_apply)
+	var state := {"themes": Art.ids(), "theme": Art.theme, "numbers": Art.numbers}
+	var p := WhiteOptionsPanel.open(self, state, Art.colors(), Art.theme_name)
+	for b in [p.theme_btn, p.numbers_btn, p.close_btn]:
+		Art.style_button(b)
+	p.changed.connect(_on_option)
+
+
+func _on_option(key: String, value: Variant) -> void:
+	match key:
+		"theme":
+			Art.set_theme(str(value))
+		"numbers":
+			Art.set_numbers(bool(value))
+		"motion":
+			Art.set_motion(bool(value))
+	restyle()
 
 
 func _hint_text() -> String:
