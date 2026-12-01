@@ -1,32 +1,44 @@
 class_name SumBoardView
 extends WhiteTileView
 ## Draws the board and animates moves (design 10). Mechanics, input and animation come from WhiteTileView;
-## this class holds the look (calm tiles with numerals, no links), the run totals of the selected tile and the
-## mapping of SumBoard.step_traced to view steps.
+## this class holds the look (ivory stones with jade pips on a sunken tray, design 10.1 and 17), the run marks of
+## the selected tile and the mapping of SumBoard.step_traced to view steps.
 
-const TILE_COLORS := {
-	1: Color("3A465C"),
-	2: Color("43516A"),
-	3: Color("4C5C78"),
-	4: Color("566886"),
-	5: Color("607494"),
-}
-const NUMERAL := Color("F2F4F8")
-const NUMERAL_SIZE := 0.52 ## font size in cells
-const NUMERAL_BASE := 0.36 ## baseline below the tile centre, in font sizes (digits sit on the cap height)
 const SWAP_TIME := 0.12
 const SLIDE_TIME := 0.10
 const FALL_SPEED := 16.0 ## cells per second
-const BAND_COLOR := Color(1.0, 1.0, 1.0, 0.10) ## tint over the runs through the selected tile
 const BAND_GROW := 0.04 ## band beyond the end tiles, in cells
-const TOTAL_FILL := Color("1B1F26")
-const TOTAL_LINE := Color(1.0, 1.0, 1.0, 0.55)
-const TOTAL_TEXT := Color("E6E9EF")
-const TOTAL_W := 0.74 ## total pill, in cells
+const TOTAL_W := 0.74 ## total pill of run_marks anchors, in cells
 const TOTAL_H := 0.44
-const TOTAL_FONT := 0.30
+const TRAY_GROW := 0.12 ## tray beyond the grid, in cells (inside the fit margin)
+const TRAY_RADIUS := 0.25
+const PIP := 0.222 ## pip diameter, part of the top face width (design 12 of 54)
+const SPOT := [0.278, 0.5, 0.722] ## pip rows and columns, part of the top face (design 15, 27, 39 of 54)
+const PIPS := { ## value -> pip spots as [column, row] indices into SPOT
+	1: [Vector2i(1, 1)],
+	2: [Vector2i(0, 0), Vector2i(2, 2)],
+	3: [Vector2i(0, 0), Vector2i(1, 1), Vector2i(2, 2)],
+	4: [Vector2i(0, 0), Vector2i(2, 0), Vector2i(0, 2), Vector2i(2, 2)],
+	5: [Vector2i(0, 0), Vector2i(2, 0), Vector2i(0, 2), Vector2i(2, 2), Vector2i(1, 1)],
+	6: [Vector2i(0, 0), Vector2i(2, 0), Vector2i(0, 1), Vector2i(2, 1), Vector2i(0, 2), Vector2i(2, 2)],
+	7: [Vector2i(0, 0), Vector2i(2, 0), Vector2i(0, 1), Vector2i(2, 1), Vector2i(0, 2), Vector2i(2, 2), Vector2i(1, 1)],
+	8: [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(0, 1), Vector2i(2, 1), Vector2i(0, 2), Vector2i(1, 2),
+		Vector2i(2, 2)],
+	9: [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1), Vector2i(0, 2),
+		Vector2i(1, 2), Vector2i(2, 2)],
+}
 
 var board: SumBoard
+var _lay := {} ## layout of the current draw, origin with nudge
+var _chosen := {} ## cells of the selected column run, drawn with amber pips
+
+
+func _init() -> void:
+	board_color = Color.TRANSPARENT
+	grid_color = Color.TRANSPARENT
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	mark_color = Art.color("accent")
+	mark_px = 5.0
 
 
 # --- steps -------------------------------------------------------------------------------------------------------
@@ -132,26 +144,76 @@ func _resolve_cell_move(cell: int, dir: int) -> int:
 	return board.canonical(shown(), cell * 4 + dir)
 
 
-func _draw_tile_body(rect: Rect2, value: int, alpha: float) -> void:
-	var col: Color = TILE_COLORS[value]
-	col.a = alpha
-	_box.bg_color = col
-	_box.set_corner_radius_all(int(cell_px * tile_radius))
-	draw_style_box(_box, rect)
+## Tray (board surface and rim) first, then the kit draws tiles, bands and marks.
+func _draw() -> void:
+	_chosen.clear()
+	if has_board():
+		var lay := layout(size, grid_w, grid_h, fit)
+		_lay = {"cell": lay.cell, "origin": lay.origin + _nudge_offset()}
+		_draw_tray(_lay.origin, lay.cell)
+		var marks := selection_marks()
+		if not marks.is_empty():
+			for c in marks.col:
+				_chosen[c] = true
+	super()
 
 
-func _draw_tile_face(rect: Rect2, value: int, alpha: float, scale_f: float) -> void:
-	var font := get_theme_default_font()
-	var fs := maxi(int(NUMERAL_SIZE * cell_px * scale_f), 1)
-	var s := font.get_string_size(str(value), HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
-	var col := NUMERAL
-	col.a = alpha
-	var c := rect.get_center()
-	var at := Vector2(c.x - s.x / 2.0, c.y + fs * NUMERAL_BASE)
-	draw_string(font, at, str(value), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+func _draw_tray(o: Vector2, cell: float) -> void:
+	var r := Rect2(o, Vector2(grid_w, grid_h) * cell).grow(cell * TRAY_GROW)
+	_box.set_corner_radius_all(int(cell * TRAY_RADIUS))
+	_box.bg_color = Art.color("board")
+	draw_style_box(_box, r)
+	_box.draw_center = false
+	_box.border_color = Art.color("frame")
+	_box.set_border_width_all(2)
+	draw_style_box(_box, r)
+	_box.draw_center = true
+	_box.set_border_width_all(0)
 
 
-## Bands over the runs through the selected tile and their totals; nothing during an animation.
+func _cell_of(rect: Rect2) -> int:
+	return cell_at(rect.get_center(), _lay, grid_w, grid_h) if not _lay.is_empty() else -1
+
+
+func _lifted(rect: Rect2) -> bool:
+	return not busy() and selected() >= 0 and _cell_of(rect) == selected()
+
+
+## Top face of a stone drawn in rect (design 16.4): moved up when lifted, side face below it.
+func _top_face(rect: Rect2, lifted: bool) -> Rect2:
+	var r := rect
+	if lifted:
+		r.position.y -= Art.LIFT * cell_px
+	return Rect2(r.position, r.size - Vector2(0, Art.SIDE * cell_px))
+
+
+## Shadow, side face and the ivory top of a stone.
+func _draw_tile_body(rect: Rect2, _value: int, alpha: float) -> void:
+	var top := Art.draw_depth(self, rect, cell_px * tile_radius, cell_px, _lifted(rect), alpha)
+	draw_texture_rect(Art.tex("piece_stone"), top, false, Color(1, 1, 1, alpha))
+
+
+## Pips in the dice pattern of the value: jade, amber in the chosen column; the numeral badge with the option.
+func _draw_tile_face(rect: Rect2, value: int, alpha: float, _scale_f: float) -> void:
+	var top := _top_face(rect, _lifted(rect))
+	var pip := Art.tex("piece_pip_amber" if _chosen.has(_cell_of(rect)) else "piece_pip_jade")
+	var d := top.size.x * PIP
+	for p: Vector2 in pip_spots(value):
+		var c := top.position + p * top.size
+		draw_texture_rect(pip, Rect2(c - Vector2(d, d) / 2.0, Vector2(d, d)), false, Color(1, 1, 1, alpha))
+	if Art.numbers:
+		Art.draw_badge(self, top, value, cell_px)
+
+
+## Pip centres as fractions of the top face; dice patterns, larger values in rows of three.
+static func pip_spots(value: int) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for p in PIPS.get(value, []):
+		out.append(Vector2(SPOT[p.x], SPOT[p.y]))
+	return out
+
+
+## Bands over the runs through the selected tile; their totals are in the count row (SumCountRow).
 func _draw_links(_tiles: Array) -> void:
 	var marks := selection_marks()
 	if marks.is_empty():
@@ -161,25 +223,6 @@ func _draw_links(_tiles: Array) -> void:
 	for key in ["row", "col"]:
 		var cells: PackedInt32Array = marks[key]
 		var r := _cell_rect(cells[0], o, cell_px).merge(_cell_rect(cells[cells.size() - 1], o, cell_px))
-		_box.bg_color = BAND_COLOR
+		_box.bg_color = Art.color("band")
 		_box.set_corner_radius_all(int(cell_px * tile_radius))
 		draw_style_box(_box, r.grow(cell_px * BAND_GROW))
-	for key in ["row", "col"]:
-		_draw_total(marks[key + "_anchor"], int(marks[key + "_total"]), o)
-
-
-func _draw_total(anchor: Vector2, total: int, o: Vector2) -> void:
-	var c := o + Vector2(anchor.x + 0.5, grid_h - 1.0 - anchor.y + 0.5) * cell_px
-	var size_px := Vector2(TOTAL_W, TOTAL_H) * cell_px
-	var r := Rect2(c - size_px / 2.0, size_px)
-	_box.bg_color = TOTAL_FILL
-	_box.border_color = TOTAL_LINE
-	_box.set_border_width_all(2)
-	_box.set_corner_radius_all(int(r.size.y / 2.0))
-	draw_style_box(_box, r)
-	_box.set_border_width_all(0)
-	var font := get_theme_default_font()
-	var fs := maxi(int(TOTAL_FONT * cell_px), 1)
-	var s := font.get_string_size(str(total), HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
-	var at := Vector2(c.x - s.x / 2.0, c.y + fs * NUMERAL_BASE)
-	draw_string(font, at, str(total), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, TOTAL_TEXT)
