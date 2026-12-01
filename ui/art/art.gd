@@ -169,5 +169,8 @@ static func style_tab(b: Button) -> void:
 	b.add_theme_color_override("font_hover_color", color("text"))
 
 
+## Font colour from color(key); dark outline keeps light text readable under the lamp glow (16.6 contrast).
 static func style_label(l: Label, key: String) -> void:
 	l.add_theme_color_override("font_color", color(key))
+	l.add_theme_color_override("font_outline_color", Color(color("badge"), 0.85))
+	l.add_theme_constant_override("outline_size", 6)
