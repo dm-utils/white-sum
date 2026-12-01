@@ -1154,14 +1154,14 @@ once.
 
 ### 16.5 App icons
 
-Source: `icon.svg` (128x128, a dark rounded square with three tiles). iOS applies its own rounded mask and rejects an
+Source: `icon.svg` (128x128, a brown rounded square with three tiles). iOS applies its own rounded mask and rejects an
 App Store icon with an alpha channel, so the iOS icons are full, opaque squares.
 
 `tools/ios_icons.gd` (`godot --headless --path . -s res://tools/ios_icons.gd`):
 
 - `static func render(n: int) -> Image`: `Image.load_svg_from_string(<text of res://icon.svg>, n / 128.0)` renders the
-  SVG at `n x n`; the result is blended onto an `n x n` image filled with `#1B1F26` (the SVG's own background colour,
-  so the SVG's transparent rounded corners become a full square), then converted to `Image.FORMAT_RGB8`. Every size is
+  SVG at `n x n` through the kit's `app_icons.gd`; the SVG artwork (a brown gradient) fills the whole square, so there
+  is no separate fill colour and the result is converted to `Image.FORMAT_RGB8`. Every size is
   rendered directly from the SVG; nothing is scaled down from 1024.
 - The main part writes `res://export/ios/icons/icon_<n>.png` for every size below and prints one line per file.
 - Deterministic for the pinned Godot version (same rasteriser); the tests rely on it (A2).
@@ -1181,7 +1181,7 @@ When `icon.svg` changes, run the tool and commit the PNGs; test A2 fails until t
   now; **[later]** with a tablet layout.
 - **Portrait only**: `display/window/handheld/orientation=1` gives `UISupportedInterfaceOrientations` =
   `UIInterfaceOrientationPortrait` only; no upside down.
-- **Launch screen**: Godot's generated storyboard with background `#1B1F26`; the image view shows `export/ios/blank.png`,
+- **Launch screen**: Godot's generated storyboard with background `#6B4528` (the `boot` colour); the image view shows `export/ios/blank.png`,
   a transparent 64x64 file written by `tools/ios_icons.gd` (an empty `custom_image` option would make Godot copy its
   logo splash into `SplashImage.imageset`); the boot splash shows no image on the same colour. From the tap on the icon to the first frame the screen is one dark colour: no white flash,
   no Godot logo.
@@ -1329,10 +1329,10 @@ owner's decision before release.
   `min_ios_version` as in 16.3; `app_store_team_id`, `short_version` and `version` empty (no team id and no hand
   version in git); `additional_plist_content` containing `ITSAppUsesNonExemptEncryption` followed by `<false/>` and
   `CFBundleLocalizations` with `en` and `nl`; `privacy/tracking_enabled` false; storyboard custom background on with
-  colour `#1B1F26`; every non-empty `icons/*` option points to an existing file under `res://export/ios/icons/`, and
+  colour `#6B4528`; every non-empty `icons/*` option points to an existing file under `res://export/ios/icons/`, and
   the 1024 option is set.
 - A2 The 13 icon files of 16.5 exist; each loads as `n x n`; format `FORMAT_RGB8` and `detect_alpha()` is
-  `ALPHA_NONE`; the corner pixels `(0, 0)` and `(n-1, n-1)` are `#1B1F26` (each channel within 1/255); for `n` in 1024,
+  `ALPHA_NONE`; the corners are opaque brown art pixels (no transparent corner); for `n` in 1024,
   180 and 120 the pixels equal `render(n)` of `tools/ios_icons.gd` (icons up to date with `icon.svg`).
 - A3 The Web preset is unchanged (name, platform, export path, filters, options) and the Web export in `ci.yml` stays
   green.
@@ -1358,7 +1358,7 @@ owner's decision before release.
 
 - C1 Installs through TestFlight; the home screen shows the White Sum icon as a full square under the iOS mask, without
   light or dark corner artefacts; the label reads "White Sum".
-- C2 Cold start: one dark `#1B1F26` screen from launch to the first frame, no white flash, no logo; the game opens on a
+- C2 Cold start: one dark brown `#6B4528` screen from launch to the first frame, no white flash, no logo; the game opens on a
   pool set.
 - C3 Turning the phone does not rotate the game.
 - C4 On an iPhone with a notch or Dynamic Island: title, tabs, counter, board, message line and buttons are fully
@@ -1398,7 +1398,7 @@ Filled in 2026-11-19 from the local Linux spike (Godot 4.7.2, official templates
 - `export/.gdignore` works: the exported `.pck` holds no icon PNGs and `data/practice.json` is in it; the Web export is
   unchanged.
 - Exported project: device family `"1"`, deployment target 16.0, all icons in `AppIcon.appiconset` RGB without alpha, launch
-  storyboard colour #1B1F26, `PrivacyInfo.xcprivacy` with `NSPrivacyTracking` false.
+  storyboard colour #6B4528, `PrivacyInfo.xcprivacy` with `NSPrivacyTracking` false.
 - Godot prints "Property not found: application/boot_splash/fullsize" during the iOS export; harmless.
 - Unsigned run without the repository variable: `ios.yml` uses the placeholder team id `ABCDE12345` (Godot needs one);
   with signing it fails when `APPLE_TEAM_ID` is missing.
