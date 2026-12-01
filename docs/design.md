@@ -1413,3 +1413,38 @@ Filled in 2026-11-19 from the local Linux spike (Godot 4.7.2, official templates
 - `ios.yml` build job: `environment: testflight` is also used with signing=false, so the environment must exist with a
   deployment rule for develop, main and `v*`. The profile expiry date is parsed with BSD `date -j`, verified on macOS
   only.
+
+## 17. Art layer: Ivory and jade (#117)
+
+Chosen design: Ivoor en jade (board ticket #117, design page `graphics-2026-11-30-ronde2.html` section 1). Built as
+White Kit design 16; this section replaces the look of 10.1 (tiles, numerals, total pills), not its rules. Hit-testing,
+`fit` (0.3) and the run marks are unchanged.
+
+| Element | Presentation |
+|---|---|
+| Theme | One theme `ivory_jade` (`ui/art/art.gd`, colour table from the design palette). |
+| Backdrop | `ArtBackdrop`: walnut gradient `#6B4528` to `#3A2313`, eight grain curves and a knot (design `#grain`, stretched to the screen), lamp glow `#FFE2A8` at 38 % (radial, centre at 50 %/10 %). All code, no files. |
+| Board | Sunken tray: `#1E1108` at 42 %, 0.12 cell beyond the grid (inside the `fit` margin), 2 px rim `#E2CDA6` at 35 %. No grid lines. |
+| Tile | `art/ivory_jade/piece_stone.svg` (ivory gradient, inner light line) on a side face `#B7A380` of 0.06 cell with a shadow below (kit 16.4). The selected tile is lifted. |
+| Value | Jade pips (`piece_pip_jade.svg`) in dice patterns (`SumBoardView.PIPS`, 1 to 9); no numeral. Pips of the selected tile's column run are amber (`piece_pip_amber.svg`). |
+| Numbers option | Options panel, "Cijfers: aan/uit" (off by default, `user://settings.json`): a badge with the numeral at the bottom right of each stone. |
+| Selection | Amber outline `#F3B54A`; both runs get an amber band at 20 %. |
+| Count row | `SumCountRow` between info row and board, replaces the total pills: upper lane the column run (amber pips, glyph of three stacked squares), lower lane the row run (jade pips, three squares side by side); ten places, filled up to the total (all ten when over), `n/10` beside it; empty places without a selection. |
+| Labels and buttons | Text `#FFF8E6`, dim `#E2CDA6`, both with a dark outline; buttons ivory `#F3ECDC` with text `#3A2313` and a shadow; level tabs dark tray, the chosen one ivory. |
+| Icon | `art/ivory_jade/icon_candidate.svg` (design `#ic-s`, cleaned, 128 viewBox). Not yet `icon.svg`: the icon tests pin the old icon; switching is a follow-up ticket. |
+
+Deviation from the design page: the page shows one count row for the column; the row total of the selected tile is
+kept as a second lane so no information of 10.1 is lost.
+
+Contrast (WCAG 2.2), worst case under the lamp glow:
+
+| Pair | Ratio |
+|---|---|
+| text `#FFF8E6` on lit walnut `#8D6945` (title position) | 4.7 |
+| dim `#E2CDA6` on lit walnut | 3.2 without, 9.5 against its outline `#3A2313` |
+| dim `#E2CDA6` on the tray | 9.8 |
+| button text `#3A2313` on ivory `#F3ECDC` | 12.5 |
+| badge text `#FFF8E6` on badge `#3A2313` | 13.9 |
+| jade pip `#1F6A56` on ivory | 5.5 |
+| amber pip `#C87A1C` on ivory | 2.9 (mid tone); its rim `#7E460B` 6.4 |
+| ivory stone on the tray | 13.0 |
