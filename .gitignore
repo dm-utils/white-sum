@@ -1,5 +1,7 @@
 .godot/
 /build/
+# gradle build template of a local editor export (release route installs its own)
+/android/
 *.tmp
 *.p12
 *.p8
