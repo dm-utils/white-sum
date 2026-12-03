@@ -7,8 +7,8 @@ This document describes the game as it must be built. Decisions with their trade
 defined in `docs/glossary.md`; code and test rules are in `docs/conventions.md`. Store texts are drafted in
 `docs/store-listing.md`.
 
-White Sum is built on the shared base White Kit (`dm-utils/white-kit`, installed as a git submodule at
-`res://addons/white_kit/`, design in that repository's `docs/design.md`). Phase 1a pins kit `v0.2.0`; phase 1b pins
+White Sum is built on the shared base Potion (`dm-utils/potion`, installed as a git submodule at
+`res://addons/potion/`, design in that repository's `docs/design.md`). Phase 1a pins kit `v0.2.0`; phase 1b pins
 `v0.3.0`, which adds the tile view base class, the safe area, the maximum content width and the screenshot tools
 (kit design section 14). Its rules engine, solver and generator start as a copy of White Tally's `sim/` and are
 adapted (ADR 0006). Section 7 lists exactly what White Sum uses from the kit.
@@ -345,7 +345,7 @@ func from_rows(rows: PackedStringArray) -> PackedByteArray       # rows top firs
 func render(state: PackedByteArray) -> String
 func cell_name(i: int) -> String
 
-# White Kit interface
+# Potion interface
 func start_state() -> Variant
 func apply(state: Variant, move: Variant) -> Variant             # canonicalise; null if ignored, else step()
 func is_solved(state: Variant) -> bool
@@ -688,7 +688,7 @@ of 6.3. **[later]** `FIRST_DAY`.
 The repository is public, so all puzzles and a solution for each are readable. No issue in phase 1; from the
 leaderboard phase the server provides the daily puzzle.
 
-## 7. White Kit usage
+## 7. Potion usage
 
 | # | Need | Kit part | How White Sum uses it |
 |---|---|---|---|
@@ -707,7 +707,7 @@ leaderboard phase the server provides the daily puzzle.
 
 No kit changes are requested beyond kit 0.3.0 as designed. The iOS build (section 16) needs none either; the only
 conditional kit change (macOS support in `setup-godot`) is the fallback of ADR 0007 and would be requested in
-`dm-utils/white-kit`, never made in `addons/white_kit`.
+`dm-utils/potion`, never made in `addons/potion`.
 
 ## 8. Attempt and record
 
@@ -861,7 +861,7 @@ wide 1900x1000 --practice --level=2
 `selected` shows both totals in empty cells, `selected-edge` a column reaching the top of the board (pill on the
 seam).
 
-- Export preset `exclude_filter="tests/*,tools/*,addons/white_kit/tests/*,addons/white_kit/tools/*"`.
+- Export preset `exclude_filter="tests/*,tools/*,addons/potion/tests/*,addons/potion/tools/*"`.
 - On `develop` the Web build is published to https://play.white-sum.steefbeest.nl (custom domain: Pages setting plus a
   DNS record in the existing zone, as for the other games; no CNAME file, the Pages source is the workflow).
 - iOS: a separate workflow `.github/workflows/ios.yml`, started by hand or by a `v<version>` tag, exports, signs and
@@ -1030,10 +1030,10 @@ redone for it.
 
 | # | Assumption | If wrong |
 |---|---|---|
-| I1 | Godot 4.7.2 on Linux exports an iOS Xcode project when `application/export_project_only` is true, and only warns that the `.ipa` can be built on macOS only. | Fallback of ADR 0007 decision 6: macOS support in the kit action `setup-godot` (a White Kit card and release); the export moves into the macOS job. |
+| I1 | Godot 4.7.2 on Linux exports an iOS Xcode project when `application/export_project_only` is true, and only warns that the `.ipa` can be built on macOS only. | Fallback of ADR 0007 decision 6: macOS support in the kit action `setup-godot` (a Potion card and release); the export moves into the macOS job. |
 | I2 | The export templates archive that `setup-godot` installs contains the iOS template. | Same fallback. |
 | I3 | The GitHub runner image `macos-26` has Xcode 26 with the iOS 26 SDK, which App Store Connect requires for new uploads. | Use the newest macOS image that has the required SDK; step B2 fails loudly otherwise. |
-| I4 | The game sends nothing over the network. Checked 2026-11-19: no `HTTPRequest`, `HTTPClient`, `StreamPeer*`, `WebSocket*`, `PacketPeer*`, `OS.shell_open` or `JavaScriptBridge` in the game or in White Kit; the only file written is `user://progress.json` (the language). | 16.7 and the privacy answers in `docs/store-listing.md` must be redone. |
+| I4 | The game sends nothing over the network. Checked 2026-11-19: no `HTTPRequest`, `HTTPClient`, `StreamPeer*`, `WebSocket*`, `PacketPeer*`, `OS.shell_open` or `JavaScriptBridge` in the game or in Potion; the only file written is `user://progress.json` (the language). | 16.7 and the privacy answers in `docs/store-listing.md` must be redone. |
 | I5 | The option names in 16.3 are Godot 4.7.2's. Godot renames iOS options between minor versions. | Use the 4.7.2 option with the same meaning and record the name in 16.12. |
 
 ### 16.2 Files
@@ -1068,7 +1068,7 @@ dedicated_server=false
 custom_features=""
 export_filter="all_resources"
 include_filter="*.json"
-exclude_filter="tests/*,tools/*,addons/white_kit/tests/*,addons/white_kit/tools/*"
+exclude_filter="tests/*,tools/*,addons/potion/tests/*,addons/potion/tools/*"
 export_path="build/ios/WhiteSum.ipa"
 encryption_include_filters=""
 encryption_exclude_filters=""
@@ -1112,7 +1112,7 @@ Options (`[preset.1.options]`); options not listed keep Godot's default:
 | `privacy/*_access_reasons` (required-reason APIs) | Godot defaults | The engine's own reasons; the game adds no such API. |
 | `icons/*` | `res://export/ios/icons/icon_<n>.png` with `n` = the option's size | 16.5. Every icon option the 4.7.2 preset offers is set (dark and tinted variants excepted). |
 | `storyboard/use_custom_bg_color` | true | 16.6. |
-| `storyboard/custom_bg_color` | `Color(0.106, 0.122, 0.149, 1)` (`#1B1F26`) | Same as `boot_splash/bg_color`. |
+| `storyboard/custom_bg_color` | `Color(0.41961, 0.27059, 0.15686, 1)` (`#6B4528`, the `boot` colour of 17) | Same as `boot_splash/bg_color`. |
 | `storyboard/custom_image@2x`, `storyboard/custom_image@3x` | `res://export/ios/blank.png` | Transparent 64x64 file (16.6). An empty option makes Godot write its own logo splash. |
 
 Minimum iOS version 16.0: runs on every iPhone from the iPhone 8 (2017) on, which covers the owner and the test group,
@@ -1121,7 +1121,7 @@ Godot's default instead (the engine may need it) and record it in 16.12. Alterna
 first SE): rejected for now because nobody can test on iOS 15; lowering it later is a one-line change.
 
 `project.godot` needs no change. Kept as they are: `display/window/handheld/orientation=1` (portrait),
-`boot_splash/show_image=false`, `boot_splash/bg_color` `#1B1F26`, `rendering/textures/vram_compression/import_etc2_astc=true`,
+`boot_splash/show_image=false`, `boot_splash/bg_color` `#6B4528` (17), `rendering/textures/vram_compression/import_etc2_astc=true`,
 and the iOS defaults `display/window/ios/hide_home_indicator`, `hide_status_bar`, `suppress_ui_gesture` and
 `allow_high_refresh_rate` (all true; not written to the file because they are defaults).
 
@@ -1154,14 +1154,14 @@ once.
 
 ### 16.5 App icons
 
-Source: `icon.svg` (128x128, a dark rounded square with three tiles). iOS applies its own rounded mask and rejects an
+Source: `icon.svg` (128x128, a brown rounded square with three tiles). iOS applies its own rounded mask and rejects an
 App Store icon with an alpha channel, so the iOS icons are full, opaque squares.
 
 `tools/ios_icons.gd` (`godot --headless --path . -s res://tools/ios_icons.gd`):
 
 - `static func render(n: int) -> Image`: `Image.load_svg_from_string(<text of res://icon.svg>, n / 128.0)` renders the
-  SVG at `n x n`; the result is blended onto an `n x n` image filled with `#1B1F26` (the SVG's own background colour,
-  so the SVG's transparent rounded corners become a full square), then converted to `Image.FORMAT_RGB8`. Every size is
+  SVG at `n x n` through the kit's `app_icons.gd`; the SVG artwork (a brown gradient) fills the whole square, so there
+  is no separate fill colour and the result is converted to `Image.FORMAT_RGB8`. Every size is
   rendered directly from the SVG; nothing is scaled down from 1024.
 - The main part writes `res://export/ios/icons/icon_<n>.png` for every size below and prints one line per file.
 - Deterministic for the pinned Godot version (same rasteriser); the tests rely on it (A2).
@@ -1181,7 +1181,7 @@ When `icon.svg` changes, run the tool and commit the PNGs; test A2 fails until t
   now; **[later]** with a tablet layout.
 - **Portrait only**: `display/window/handheld/orientation=1` gives `UISupportedInterfaceOrientations` =
   `UIInterfaceOrientationPortrait` only; no upside down.
-- **Launch screen**: Godot's generated storyboard with background `#1B1F26`; the image view shows `export/ios/blank.png`,
+- **Launch screen**: Godot's generated storyboard with background `#6B4528` (the `boot` colour); the image view shows `export/ios/blank.png`,
   a transparent 64x64 file written by `tools/ios_icons.gd` (an empty `custom_image` option would make Godot copy its
   logo splash into `SplashImage.imageset`); the boot splash shows no image on the same colour. From the tap on the icon to the first frame the screen is one dark colour: no white flash,
   no Godot logo.
@@ -1259,7 +1259,7 @@ random per run (`openssl rand -hex 24`), not a secret.
 |---|---|---|
 | E1 | Checkout | `actions/checkout@v6` with `submodules: true`. |
 | E2 | Kit pin | The same step as in `ci.yml`. |
-| E3 | Godot | `uses: ./addons/white_kit/ci/setup-godot` (unchanged). |
+| E3 | Godot | `uses: ./addons/potion/ci/setup-godot` (unchanged). |
 | E4 | Import and tests | Import, kit tests and game tests with the same commands and thresholds as `ci.yml` (`MIN_CHECKS` equal in both files). |
 | E5 | Version | `version` = the value of `config/version` in `project.godot`; must match `^[0-9]+(\.[0-9]+){0,2}$`. On a tag push the tag must equal `v<version>`, else fail here. `build` = `github.run_number`. Both go to the step summary and to job outputs. |
 | E6 | Fill the preset | In the runner's working copy of `export_presets.cfg` replace `application/short_version=""`, `application/version=""` and `application/app_store_team_id=""` by the version, the build and `vars.APPLE_TEAM_ID`. Each of the three lines must occur exactly once before the replacement (fail otherwise); the team id must match `^[A-Z0-9]{10}$`. Nothing is committed. |
@@ -1313,7 +1313,7 @@ the tester.
 Not part of this work. Needed then: the store texts of `docs/store-listing.md` entered in both languages; the privacy
 pages online; App Privacy "Data Not Collected"; the age rating questionnaire; screenshots for the 6.9-inch iPhone
 (1320x2868 or 1290x2796 portrait). The kit's `shots.sh` caps scenarios at 1920x1440, so these screenshots need either
-a kit change that raises its virtual screen (a White Kit card) or another capture route. Then the EU trader status
+a kit change that raises its virtual screen (a Potion card) or another capture route. Then the EU trader status
 declaration and a review submission of a build from a `v<version>` tag. With an individual account the App Store page
 shows the owner's legal name as seller, and a trader declaration publishes contact details in the EU; both are the
 owner's decision before release.
@@ -1329,10 +1329,10 @@ owner's decision before release.
   `min_ios_version` as in 16.3; `app_store_team_id`, `short_version` and `version` empty (no team id and no hand
   version in git); `additional_plist_content` containing `ITSAppUsesNonExemptEncryption` followed by `<false/>` and
   `CFBundleLocalizations` with `en` and `nl`; `privacy/tracking_enabled` false; storyboard custom background on with
-  colour `#1B1F26`; every non-empty `icons/*` option points to an existing file under `res://export/ios/icons/`, and
+  colour `#6B4528`; every non-empty `icons/*` option points to an existing file under `res://export/ios/icons/`, and
   the 1024 option is set.
 - A2 The 13 icon files of 16.5 exist; each loads as `n x n`; format `FORMAT_RGB8` and `detect_alpha()` is
-  `ALPHA_NONE`; the corner pixels `(0, 0)` and `(n-1, n-1)` are `#1B1F26` (each channel within 1/255); for `n` in 1024,
+  `ALPHA_NONE`; the corners are opaque brown art pixels (no transparent corner); for `n` in 1024,
   180 and 120 the pixels equal `render(n)` of `tools/ios_icons.gd` (icons up to date with `icon.svg`).
 - A3 The Web preset is unchanged (name, platform, export path, filters, options) and the Web export in `ci.yml` stays
   green.
@@ -1358,7 +1358,7 @@ owner's decision before release.
 
 - C1 Installs through TestFlight; the home screen shows the White Sum icon as a full square under the iOS mask, without
   light or dark corner artefacts; the label reads "White Sum".
-- C2 Cold start: one dark `#1B1F26` screen from launch to the first frame, no white flash, no logo; the game opens on a
+- C2 Cold start: one dark brown `#6B4528` screen from launch to the first frame, no white flash, no logo; the game opens on a
   pool set.
 - C3 Turning the phone does not rotate the game.
 - C4 On an iPhone with a notch or Dynamic Island: title, tabs, counter, board, message line and buttons are fully
@@ -1398,7 +1398,7 @@ Filled in 2026-11-19 from the local Linux spike (Godot 4.7.2, official templates
 - `export/.gdignore` works: the exported `.pck` holds no icon PNGs and `data/practice.json` is in it; the Web export is
   unchanged.
 - Exported project: device family `"1"`, deployment target 16.0, all icons in `AppIcon.appiconset` RGB without alpha, launch
-  storyboard colour #1B1F26, `PrivacyInfo.xcprivacy` with `NSPrivacyTracking` false.
+  storyboard colour #6B4528, `PrivacyInfo.xcprivacy` with `NSPrivacyTracking` false.
 - Godot prints "Property not found: application/boot_splash/fullsize" during the iOS export; harmless.
 - Unsigned run without the repository variable: `ios.yml` uses the placeholder team id `ABCDE12345` (Godot needs one);
   with signing it fails when `APPLE_TEAM_ID` is missing.
@@ -1413,3 +1413,42 @@ Filled in 2026-11-19 from the local Linux spike (Godot 4.7.2, official templates
 - `ios.yml` build job: `environment: testflight` is also used with signing=false, so the environment must exist with a
   deployment rule for develop, main and `v*`. The profile expiry date is parsed with BSD `date -j`, verified on macOS
   only.
+
+## 17. Art layer: Ivory and jade (#117)
+
+Chosen design: Ivoor en jade (board ticket #117, design page `graphics-2026-11-30-ronde2.html` section 1). Built as
+Potion design 16; this section replaces the look of 10.1 (tiles, numerals, total pills), not its rules. Hit-testing,
+`fit` (0.3) and the run marks are unchanged.
+
+| Element | Presentation |
+|---|---|
+| Theme | One theme `ivory_jade` (`ui/art/art.gd`, colour table from the design palette). |
+| Backdrop | `ArtBackdrop`: walnut gradient `#6B4528` to `#3A2313`, eight grain curves and a knot (design `#grain`, stretched to the screen), lamp glow `#FFE2A8` at 38 % (radial, centre at 50 %/10 %). All code, no files. |
+| Board | Sunken tray: `#1E1108` at 42 %, 0.12 cell beyond the grid (inside the `fit` margin), 2 px rim `#E2CDA6` at 35 %. No grid lines. |
+| Tile | `art/ivory_jade/piece_stone.svg` (ivory gradient, inner light line) on a side face `#B7A380` of 0.06 cell with a shadow below (kit 16.4). The selected tile is lifted. |
+| Value | Jade pips (`piece_pip_jade.svg`) in dice patterns (`SumBoardView.PIPS`, 1 to 9); no numeral. Pips of the selected tile's column run are amber (`piece_pip_amber.svg`). |
+| Numbers option | Options panel, "Cijfers: aan/uit" (off by default, `user://settings.json`): a badge with the numeral at the bottom right of each stone. |
+| Selection | Amber outline `#F3B54A`; both runs get an amber band at 20 %. |
+| Count row | `SumCountRow` between info row and board, replaces the total pills: upper lane the column run (amber pips, glyph of three stacked squares), lower lane the row run (jade pips, three squares side by side); ten places, filled up to the total (all ten when over), `n/10` beside it; empty places without a selection. |
+| Labels and buttons | Text `#FFF8E6`, dim `#E2CDA6`, both with a dark outline; buttons ivory `#F3ECDC` with text `#3A2313` and a shadow; level tabs dark tray, the chosen one ivory. |
+| Icon | `icon.svg` (design `#ic-s`, cleaned, 128 viewBox, opaque): walnut, grain and lamp glow as background layer, the two stones after the `<!-- foreground -->` marker. iOS icons come from `tools/ios_icons.gd` through `WhiteAppIcons` (no fill colour); the tests are `WhitePlatformChecks.icons_ios` plus the marker and layer checks in `tests/ios_tests.gd`. White Sum has no Android build. |
+| Boot colour | Theme key `boot` = `#6B4528` (`bg_top`; the screen is mostly walnut). `project.godot` (`boot_splash/bg_color`, `default_clear_color`), the iOS `storyboard/custom_bg_color` and the web `head_include` (theme-color and body background) equal it; `WhitePlatformChecks.boot` tests all of them. |
+| Texts | Read against Potion 16.14: no colour words for pieces (the rule text speaks of stones, rows and columns), so nothing changed. |
+| Options | `WhiteOptionsPanel` (theme, numbers; no Motion row because White Sum has no ambient animation); `Art.motion` and `--no-motion` are stored for later. |
+| Local art helpers | `Art.draw_depth`, `draw_badge`, `style_button` and `style_label` stay in the game: their look (outline, badge size, button radius) differs from `WhiteArt`, so the shots would no longer be the same. |
+
+Deviation from the design page: the page shows one count row for the column; the row total of the selected tile is
+kept as a second lane so no information of 10.1 is lost.
+
+Contrast (WCAG 2.2), worst case under the lamp glow:
+
+| Pair | Ratio |
+|---|---|
+| text `#FFF8E6` on lit walnut `#8D6945` (title position) | 4.7 |
+| dim `#E2CDA6` on lit walnut | 3.2 without, 9.5 against its outline `#3A2313` |
+| dim `#E2CDA6` on the tray | 9.8 |
+| button text `#3A2313` on ivory `#F3ECDC` | 12.5 |
+| badge text `#FFF8E6` on badge `#3A2313` | 13.9 |
+| jade pip `#1F6A56` on ivory | 5.5 |
+| amber pip `#C87A1C` on ivory | 2.9 (mid tone); its rim `#7E460B` 6.4 |
+| ivory stone on the tray | 13.0 |

@@ -2,13 +2,13 @@ extends RefCounted
 ## Android export preset and launcher icons (Google Play route of ios-release, design-android 4).
 
 const AndroidIcons := preload("res://tools/android_icons.gd")
-const BG := Color("#1B1F26")
+const Checks := preload("res://addons/potion/tests/platform_checks.gd")
 const ICON_DIR := "res://export/android/icons/"
 const PACKAGE := "nl.steefbeest.whitesum"
 # no network api in the game, so the preset asks for no INTERNET permission
 const NET_API := ["HTTPRequest", "HTTPClient", "WebSocketPeer", "StreamPeerTCP", "TCPServer", "PacketPeerUDP",
 		"UDPServer", "ENetConnection", "WebRTCPeerConnection"]
-const CODE_DIRS := ["res://sim", "res://ui", "res://addons/white_kit"]
+const CODE_DIRS := ["res://sim", "res://ui", "res://addons/potion"]
 
 var _check: Callable
 
@@ -86,22 +86,7 @@ func _preset_tests(cfg: ConfigFile) -> void:
 
 
 func _icon_tests() -> void:
-	var main := Image.load_from_file(AndroidIcons.MAIN)
-	_check.call(main != null and main.get_width() == 192 and main.get_height() == 192
-			and main.detect_alpha() == Image.ALPHA_NONE and _near(main.get_pixel(0, 0), BG),
-			"Android main icon is an opaque 192 px square with #1B1F26 corners")
-	var bg := Image.load_from_file(AndroidIcons.BACKGROUND)
-	_check.call(bg != null and bg.get_width() == 432 and bg.get_height() == 432 and bg.detect_alpha() == Image.ALPHA_NONE
-			and _near(bg.get_pixel(0, 0), BG) and _near(bg.get_pixel(216, 216), BG),
-			"Android adaptive background is an opaque 432 px #1B1F26 square")
-	var fg := Image.load_from_file(AndroidIcons.FOREGROUND)
-	_check.call(fg != null and fg.get_width() == 432 and fg.get_height() == 432 and fg.get_pixel(0, 0).a == 0.0
-			and fg.get_pixel(431, 431).a == 0.0 and fg.get_pixel(216, 216).a == 1.0,
-			"Android adaptive foreground is 432 px, transparent outside the safe zone, opaque in the middle")
-	_check.call(main != null and main.get_data() == AndroidIcons.main_icon().get_data()
-			and bg != null and bg.get_data() == AndroidIcons.background().get_data()
-			and fg != null and fg.get_data() == AndroidIcons.foreground().get_data(),
-			"Android icons are up to date with icon.svg")
+	Checks.icons_android(_check, AndroidIcons)
 
 
 func _net_hits() -> Array[String]:
@@ -123,7 +108,3 @@ func _scan(dir: String, hits: Array[String]) -> void:
 		for api in NET_API:
 			if text.contains(api):
 				hits.append("%s: %s" % [dir.path_join(f), api])
-
-
-func _near(a: Color, b: Color) -> bool:
-	return absf(a.r - b.r) <= 1.5 / 255.0 and absf(a.g - b.g) <= 1.5 / 255.0 and absf(a.b - b.b) <= 1.5 / 255.0
