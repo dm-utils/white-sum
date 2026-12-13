@@ -24,7 +24,7 @@ addons/potion/tools/shots.sh before-after . tools/shots.txt v<old> v<new>
 |---|---|
 | `sim/` | Rules (`SumBoard`), solver (`SumSolver`), generator (`SumGenerator`), game constants and puzzle store (`SumGame`). No scenes, no nodes, no UI. |
 | `ui/` | Main screen (`main.gd`, extends `WhiteDayScreen`), board view (`board_view.gd`, extends `WhiteTileView`), texts (`strings.gd`). Depends on `sim/` and the kit, never the other way round. |
-| `tools/` | Headless scripts: `build_puzzles.gd` (extends `WhitePrecompute`), `verify_puzzles.gd`, `measure.gd`, `ios_icons.gd`, `android_icons.gd`; the screenshot scenario file `shots.txt`. |
+| `tools/` | Headless scripts: `build_puzzles.gd` (extends `WhitePrecompute`), `verify_puzzles.gd`, `par_golden.gd`, `measure.gd`, `ios_icons.gd`, `android_icons.gd`; the screenshot scenario file `shots.txt`. |
 | `data/` | Precomputed puzzles: the pool `practice.json` (phase 1); `daily.json` from phase 2. |
 | `export/` | Platform files that are not game resources (ignored by the import through `.gdignore`): `ios/icons/` with the generated iOS app icons, `android/icons/` with the generated Android launcher icons. |
 | `tests/` | Headless test runner (extends `WhiteTestRunner`) and tests. |
@@ -92,6 +92,10 @@ timeout 300 godot --headless --path . res://tests/run_tests.tscn -- --min-checks
   test. The independent oracle in the tests shares no code with `SumBoard`.
 - Every shipped puzzle in `data/` is re-checked by the tests (converts, stable, path clears the board in par moves,
   par in band). Full re-solving is done with `tools/verify_puzzles.gd`, not in CI.
+- `tools/par_golden.gd -- --compare` re-solves every stored puzzle, plus derived cases with small caps and the
+  fallbacks, and compares every result field and its type with `tests/fixtures/par_golden.json`, recorded once
+  with `--write` on the reference solver (`--force` to replace it). Run it after any solver change; never rewrite
+  the fixture to make it pass.
 - UI is checked with the kit's debug screenshot mode and `tools/shots.txt`; screenshots are not committed.
 
 ## Puzzle data
