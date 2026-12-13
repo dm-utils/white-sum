@@ -60,7 +60,7 @@ jobs:
         with:
           name: shots
           path: build/shots
-          retention-days: 7
+          retention-days: 1
 
       - name: Puzzles left (warn when fewer than 14 days are built ahead)
         if: hashFiles('data/daily.json') != ''
@@ -79,7 +79,7 @@ jobs:
         with:
           name: web
           path: build/web
-          retention-days: 7
+          retention-days: 1
 
       - name: Android debug build (test app nl.steefbeest.whitesum.debug, never committed)
         env:
@@ -140,7 +140,7 @@ jobs:
         with:
           name: android-debug
           path: build/android/*.apk
-          retention-days: 7
+          retention-days: 1
 
       - name: Android test app next to the play version (play.white-sum.steefbeest.nl/android.apk)
         if: github.ref == 'refs/heads/develop' && github.event_name != 'pull_request'
