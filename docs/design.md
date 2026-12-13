@@ -730,17 +730,16 @@ code, no image assets. Screen colours and fonts from `WhiteTheme`.
 
 ### 10.1 Look
 
-Abstract, flat, dark and calm, in the series style. Numerals, not pips (ADR 0005).
+The look (backdrop, board, stones, pips, selection, count row, colours) is defined in section 17 (Ivory and jade); this
+section keeps the layout and the rules that section does not cover. Numerals, not pips, was the first choice (ADR 0005);
+section 17 shows the value as pips with an optional numeral badge.
 
-| Element | Presentation |
-|---|---|
-| Board | `WhiteTileView` defaults: flat rounded rectangle `#232933`, grid lines `#2C333F`. |
-| Tile | Flat rounded square (radius 18% of the cell, gap 8%). No gradients, outlines or shadows. |
-| Tile colour | One cool hue, slightly lighter for higher values: 1 `#3A465C`, 2 `#43516A`, 3 `#4C5C78`, 4 `#566886`, 5 `#607494`. The steps are small on purpose: the numeral carries the value; colour is a quiet hint, not a grouping signal. |
-| Numeral | The value as a digit, `#F2F4F8`, font size `0.52 * cell * scale`, default theme font, centred horizontally and vertically on the tile; alpha follows the tile. |
-| Links | None. Runs are straight lines of touching tiles and read from the gaps; no bars are drawn. |
-| Selection / cursor | Kit defaults: 4 px outline in `WhiteTheme.ACCENT`, solid for selection, dashed for the cursor. |
-| Run totals of the selection | While a tile is selected and no animation runs: the row run and the column run through it get a faint band (white at 10% alpha, rounded, 4% of a cell beyond the end tiles) and one **total pill** each: a rounded pill of 0.74 x 0.44 cells, fill `#1B1F26`, 2 px line (white at 55%), the total as digits (`#E6E9EF`, font 0.30 cell). The row's pill sits in the empty cell right after the run (a maximal run is always followed by an empty cell or the edge); when the run reaches the right edge it goes to the empty cell before the run; when the run spans the full width it sits on the right seam of the end tile. The column's pill sits in the empty cell above the stack, or on the top seam of the top tile when the stack reaches the top of the board. No colour for over or short: the player compares the number with 10 themselves. The totals describe the shown board and disappear with the selection (a move, a deselect, Esc) and while an animation runs. |
+- Tile: square, rounded at 18% of the cell, gap 8% of the cell.
+- Links: none. Runs are straight lines of touching tiles and read from the gaps; no bars are drawn.
+- Run marks of the selection: while a tile is selected and no animation runs, the row run and the column run through it
+  are marked and each shows its total (`SumBoardView.run_marks`, below). The totals describe the shown board and
+  disappear with the selection (a move, a deselect, Esc) and while an animation runs. No colour for over or short: the
+  player compares the number with 10 themselves.
 
 Look-alike risk (ADR 0005): no fruit, sweets, gems, coins or dice faces; no sparkles, particles, flashes, screen shake,
 combo texts or score pop-ups; no lives, boosters or level maps. A vanish is a quiet fade.
